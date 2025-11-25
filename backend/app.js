@@ -1,11 +1,12 @@
-require('dotenv').config();
-const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
+const express = require('express');
+const app = express();
+require('dotenv').config();
+const mongoose = require('mongoose');
 
 const userRouter = require('./routers/userRouter');
+const clientRouter = require('./routers/clientRouter'); 
 
-const app = express();
 const PORT = process.env.PORT || 8000;
 
 // Connexion MongoDB
@@ -30,9 +31,8 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.use('/', userRouter);
-
-// Démarrage du serveur
+app.use('/user', userRouter);
+app.use('/client', clientRouter);
 app.listen(PORT, () => {
   console.log(` Serveur démarré sur le port ${PORT}`);
 });

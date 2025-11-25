@@ -9,14 +9,14 @@ const userModel = require("../models/userModel");
 const generateOTP = require("../email/generateOTP");
 const otpModel = require("../models/otpModel");
 const transporter = require("../email/mailTransporter");
-const { userSchema } = require("../models/validation"); // Assure-toi que validation.js exporte { userSchema }
+const { userSchema } = require("../models/validation"); 
 
-// ─────────────────────────────────────────────────────────────
 // ENREGISTREMENT D’UN UTILISATEUR
-// ─────────────────────────────────────────────────────────────
 const register = async (req, res) => {
   try {
-    const { nom, prenom, email, password, confirm_password } = req.body;
+    console.log(req.body);
+    
+    const { nom, email, password, confirmPassword } = req.body;
 
     // Validation des champs avec Joi
     const { error } = userSchema.validate({ email, password });
@@ -28,7 +28,7 @@ const register = async (req, res) => {
       return res.status(422).json({ message: "L'email existe déjà" });
 
     // Vérifie la correspondance des mots de passe
-    if (password !== confirm_password) {
+    if (password != confirmPassword) {
       return res.status(400).json({ message: "Les mots de passe ne correspondent pas" });
     }
 
@@ -38,9 +38,9 @@ const register = async (req, res) => {
     // Création de l'utilisateur
     const newUser = await userModel.create({
       nom,
-      prenom,
       email,
       password: hashedPassword,
+      confirmPassword : hashedPassword,
       isActive: true,
       isEmailVerified: false,
     });
@@ -54,7 +54,7 @@ const register = async (req, res) => {
       otp,
       otpToken,
       purpose: "verify-email",
-      expiresAt: new Date(Date.now() + 10 * 60 * 1000), // expire après 10 minutes
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000), 
     });
 
     // Envoi de l’email de vérification
@@ -64,7 +64,7 @@ const register = async (req, res) => {
         to: newUser.email,
         subject: "Vérification de votre adresse email",
         html: `
-          <h2>Bienvenue ${prenom || ""} !</h2>
+          <h2>Bienvenue ${nom || ""} !</h2>
           <p>Utilisez le code ci-dessous pour vérifier votre adresse email :</p>
           <h3>${otp}</h3>
           <p>Ce code expirera dans 10 minutes.</p>
@@ -92,9 +92,7 @@ const register = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
 // VÉRIFICATION EMAIL PAR OTP
-// ─────────────────────────────────────────────────────────────
 const verify = async (req, res) => {
   try {
     const { otp, otpToken, purpose } = req.body;
@@ -114,7 +112,7 @@ const verify = async (req, res) => {
       { new: true }
     );
 
-    await otpModel.findByIdAndDelete(otpDetails._id); // Supprime le code après vérification
+    await otpModel.findByIdAndDelete(otpDetails._id); 
 
     return res.json({
       message: "Utilisateur vérifié avec succès",
@@ -126,9 +124,7 @@ const verify = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
 // CONNEXION UTILISATEUR
-// ─────────────────────────────────────────────────────────────
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -158,7 +154,6 @@ const login = async (req, res) => {
         id: user._id,
         email: user.email,
         nom: user.nom,
-        prenom: user.prenom,
         isEmailVerified: user.isEmailVerified,
       },
       token,
@@ -169,9 +164,7 @@ const login = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
 // DÉCONNEXION
-// ─────────────────────────────────────────────────────────────
 const logout = async (req, res) => {
   try {
     req.logout?.();
@@ -181,9 +174,9 @@ const logout = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
+
 // RÉINITIALISATION MOT DE PASSE (ENVOI OTP)
-// ─────────────────────────────────────────────────────────────
+
 const reinitialize = async (req, res) => {
   try {
     const { email } = req.body;
@@ -228,9 +221,7 @@ const reinitialize = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
 // MISE À JOUR MOT DE PASSE AVEC OTP
-// ─────────────────────────────────────────────────────────────
 const resetPassword = async (req, res) => {
   try {
     const { otp, otpToken, newPassword } = req.body;
@@ -268,9 +259,7 @@ const resetPassword = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
 // LISTE TOUS LES UTILISATEURS
-// ─────────────────────────────────────────────────────────────
 const getAll = async (req, res) => {
   try {
     const users = await userModel.find().select("-password");
@@ -281,9 +270,7 @@ const getAll = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
 // MISE À JOUR D’UN UTILISATEUR
-// ─────────────────────────────────────────────────────────────
 const updateUser = async (req, res) => {
   try {
     if (req.body.password) {
@@ -312,7 +299,7 @@ const updateUser = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
+
 module.exports = {
   register,
   login,
